@@ -1,0 +1,64 @@
+/* ==========================================================================
+   COACH SARAH PANEL
+   Source: Blueprint §3.2, Art Direction §3.2, §7.2
+   Slides in from a consistent spatial position (Blueprint §3.2 — Sarah
+   "lives" in the same place every time). Uses --color-primary background,
+   matching Art Direction §3.2's palette so she doesn't visually merge
+   into standard content cards.
+   ========================================================================== */
+
+.sarah-panel {
+  background: var(--color-primary);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+  display: flex;
+  gap: var(--space-2);
+  box-shadow: var(--elevation-raised);
+  animation: sarah-enter var(--duration-panel-slide) var(--ease-out) both;
+}
+
+@keyframes sarah-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sarah-panel__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.sarah-panel__name {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(237, 239, 243, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+/* ---- Reminder variant: brief, pre-decision (Blueprint §9.3) ---- */
+.sarah-panel--reminder {
+  padding: var(--space-2) var(--space-3);
+}
+
+/* ---- Score delta shown inline within Sarah's diagnostic (Art Direction §7.2) ----
+   Keeps the evidence physically attached to the explanation, per
+   Phase 1 §14's "numbers as evidence, not message" principle. */
+.sarah-panel__score-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-2);
+  padding: 6px 12px;
+  background: rgba(212, 164, 76, 0.15);
+  border-radius: var(--radius-button);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+}

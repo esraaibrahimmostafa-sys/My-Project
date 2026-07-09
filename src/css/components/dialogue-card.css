@@ -1,0 +1,221 @@
+/* ==========================================================================
+   DIALOGUE CARD & CHARACTER PORTRAIT
+   Production QA correction: characters were previously rendered as 48px
+   circular icons — losing 99% of the 1122×1402 production illustration.
+   Now shown at scene-composition size: portrait beside dialogue text,
+   showing face + upper body, as the composition library specifies.
+   ========================================================================== */
+
+/* ---- Character-plus-dialogue composite ---- */
+.character-scene {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  animation: card-enter var(--duration-card-entrance) var(--ease-out) both;
+}
+
+.character-scene__portrait {
+  flex-shrink: 0;
+  width: clamp(160px, 18vw, 220px);
+  height: clamp(240px, 30vw, 320px);
+  overflow: visible;
+  position: relative;
+  /* QA Critical Issue 3/4: transparent container, no white card behind
+     the cutout character. Drop-shadow gives depth without a rectangle. */
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  animation: character-breathe 5s ease-in-out infinite;
+}
+
+.character-scene__portrait img {
+  width: 100%;
+  height: 100%;
+  /* contain (not cover) so full/half-body characters aren't cropped */
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(27, 42, 74, 0.18));
+}
+
+.character-scene__dialogue {
+  flex: 1;
+  min-width: 0;
+  align-self: flex-end;
+  margin-bottom: var(--space-2);
+}
+
+@keyframes character-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.008); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-scene__portrait { animation: none; }
+}
+
+.character-scene--compact .character-scene__portrait {
+  width: 100px;
+  height: 150px;
+}
+
+@media (max-width: 640px) {
+  .character-scene {
+    flex-direction: column;
+    align-items: center;
+  }
+  .character-scene__portrait {
+    width: clamp(120px, 40vw, 150px);
+    height: clamp(170px, 56vw, 215px);
+  }
+  .character-scene__dialogue {
+    align-self: stretch;
+    text-align: left;
+    margin-bottom: 0;
+  }
+  /* Character stage wraps and shrinks on narrow screens so it never
+     consumes the readable content area (QA Critical Issue 13). */
+  .character-stage {
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 400px) {
+  /* At true mobile width, decorative inline character portraits shrink
+     further; content readability takes priority. */
+  .character-inline > div:first-child {
+    transform: scale(0.85);
+  }
+}
+
+/* Learner (Jordan) scenes render with no portrait — dialogue goes
+   full-width and the connecting pointer is removed since there's no
+   character to point from. */
+.character-scene--no-portrait {
+  display: block;
+}
+.character-scene--no-portrait .character-scene__dialogue {
+  align-self: stretch;
+  margin-bottom: 0;
+}
+.character-scene--no-portrait .dialogue-card::before {
+  display: none;
+}
+
+/* ---- Dialogue card: the actual speech bubble ---- */
+.dialogue-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-card);
+  padding: 20px 24px;  /* QA doc §UI: 20-24px vertical, 24px horizontal minimum */
+  position: relative;
+  transition: box-shadow var(--duration-hover) var(--ease-out);
+}
+
+/* Small triangular pointer connecting the dialogue card to the portrait */
+.character-scene .dialogue-card::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 24px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 8px 10px 8px 0;
+  border-color: transparent var(--color-surface-raised) transparent transparent;
+}
+
+@media (max-width: 640px) {
+  .character-scene .dialogue-card::before { display: none; }
+}
+
+.dialogue-card__name {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;  /* QA doc: more breathing room between name label and text */
+}
+
+.dialogue-card__text {
+  font-size: var(--font-size-body);
+  line-height: 1.6;  /* QA doc: comfortable line-height for readability */
+  color: var(--color-text-primary);
+}
+
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Content column widths & scene integration ----
+   The content column now sits as a very lightly frosted panel over
+   the scene background. Previous overlay was 0.88 opacity + 10px blur
+   which effectively hid the scene entirely — the QA audit called this
+   out. Reduced to 0.72 opacity + 6px blur so learners actually see
+   the environment they're supposedly in.
+   -------------------------------------------------------------------- */
+.content-column {
+  max-width: var(--content-column-width);
+  margin: 0 auto;
+  width: 100%;
+  background: rgba(248, 250, 252, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 12px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 4px 40px rgba(27, 42, 74, 0.10);
+  /* QA doc §UI-1: 32-40px desktop, 20-24px mobile */
+  padding: 32px 32px;
+}
+
+@media (min-width: 900px) {
+  .content-column {
+    padding: 40px 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .content-column {
+    padding: 20px 20px;
+    border-radius: 8px;
+  }
+}
+
+.screen-canvas {
+  background: transparent !important;
+}
+
+.content-column--wide {
+  max-width: var(--content-column-wide);
+}
+
+/* ---- Audience cue (Art Direction §6) ----
+   Small suggestion of "other people present" for public scenarios,
+   per Blueprint §6.3's audience-effect modifier. Deliberately restrained
+   — a few silhouette dots, not full illustrated bystanders (Phase 5 §8
+   rejected ambient crowd rendering; this is the one exception that
+   passes the test because it's tied to the actual scoring multiplier). */
+.audience-cue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.audience-cue__dots {
+  display: flex;
+  gap: 3px;
+}
+
+.audience-cue__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-border);
+}

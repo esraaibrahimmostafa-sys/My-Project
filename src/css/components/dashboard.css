@@ -1,0 +1,285 @@
+/* ==========================================================================
+   DASHBOARD, DECISION REPLAY, ENDING REVEAL
+   Source: Blueprint §2 Screens 32a-e, 33, 34; Art Direction §7.5, §7.6
+   ========================================================================== */
+
+/* ---- Ending reveal (Art Direction §7.6) ----
+   Full-canvas moment, header chrome de-emphasized. Background tint
+   shifts per ending valence — subtle, never punitive for weak endings
+   (Blueprint §2's explicit stance against manufactured punishment). */
+.ending-reveal {
+  text-align: left;
+  padding: var(--space-4) 0;
+  animation: ending-enter var(--duration-ending-reveal) var(--ease-out) both;
+}
+
+@keyframes ending-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ending-reveal__label {
+  font-size: var(--font-size-label);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.ending-reveal__title {
+  font-size: var(--font-size-chapter);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: 16px;
+}
+
+.ending-reveal--positive .ending-reveal__title { color: var(--color-success); }
+.ending-reveal--neutral .ending-reveal__title { color: var(--color-text-primary); }
+.ending-reveal--caution .ending-reveal__title { color: var(--color-caution); }
+.ending-reveal--negative .ending-reveal__title { color: var(--color-danger); }
+
+.ending-reveal__body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+  margin-bottom: 12px;
+}
+
+.ending-reveal__footnote {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-button);
+}
+
+/* ---- Dashboard metric grid (Blueprint §2 Screen 33) ---- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+@media (max-width: 767px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.dashboard-metric {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+  box-shadow: var(--elevation-card);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform var(--duration-hover) var(--ease-out),
+              box-shadow var(--duration-hover) var(--ease-out);
+}
+
+.dashboard-metric:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-raised);
+}
+
+.dashboard-metric__value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dashboard-metric__value {
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+
+/* ---- Status chip: 3-band verdict beside each metric label ---- */
+.dashboard-metric__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-meter);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dashboard-metric__chip--strong {
+  background: rgba(28, 156, 140, 0.14);
+  color: var(--color-success);
+}
+
+.dashboard-metric__chip--solid {
+  background: rgba(224, 149, 43, 0.14);
+  color: var(--color-caution);
+}
+
+.dashboard-metric__chip--watch {
+  background: rgba(194, 68, 68, 0.12);
+  color: var(--color-danger);
+}
+
+.dashboard-metric__label {
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.dashboard-metric__derivation {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* ---- Sparkline: SVG trajectory of the metric across the shift ----
+   Not a decoration — the path plots the actual sequence of state
+   changes (starting value, plus each Δ applied by a decision), so
+   the shape is genuinely data-driven, not cosmetic filler. */
+.dashboard-metric__sparkline {
+  margin-top: auto;
+  height: 32px;
+  width: 100%;
+  overflow: visible;
+}
+
+.dashboard-metric__sparkline path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: sparkline-draw 900ms 300ms var(--ease-out) both;
+}
+
+.dashboard-metric__sparkline-area {
+  fill: rgba(212, 164, 76, 0.12);
+  animation: sparkline-fade 700ms 500ms ease-out both;
+}
+
+.dashboard-metric__sparkline-endpoint {
+  fill: var(--color-accent);
+  animation: sparkline-endpoint 400ms 1100ms var(--ease-out) both;
+}
+
+@keyframes sparkline-draw {
+  from {
+    stroke-dasharray: 300;
+    stroke-dashoffset: 300;
+    opacity: 0;
+  }
+  to {
+    stroke-dasharray: 300;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes sparkline-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sparkline-endpoint {
+  from { opacity: 0; transform: scale(0); transform-origin: center; }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-metric__sparkline path,
+  .dashboard-metric__sparkline-area,
+  .dashboard-metric__sparkline-endpoint {
+    animation: none;
+  }
+}
+
+.dashboard-supervisor-note {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.dashboard-supervisor-note__label {
+  font-size: var(--font-size-label);
+  color: rgba(237, 239, 243, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+/* ---- Decision Replay table (Blueprint §2 Screen 34) ---- */
+.replay-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--elevation-card);
+}
+
+.replay-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.replay-table td {
+  padding: var(--space-2);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.replay-table tr:last-child td {
+  border-bottom: none;
+}
+
+.replay-table__impact {
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.replay-table__impact--positive { color: var(--color-success); }
+.replay-table__impact--negative { color: var(--color-danger); }
+
+/* Mobile: stack the table into cards rather than horizontal-scroll a
+   4-column table, which is unreadable at narrow widths. */
+@media (max-width: 767px) {
+  .replay-table, .replay-table thead, .replay-table tbody, .replay-table tr, .replay-table td {
+    display: block;
+    width: 100%;
+  }
+  .replay-table thead { display: none; }
+  .replay-table tr {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .replay-table td {
+    border-bottom: none;
+    padding: 2px 0;
+  }
+  .replay-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10px;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+}

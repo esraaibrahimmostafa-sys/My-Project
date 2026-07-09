@@ -1,0 +1,91 @@
+/* ==========================================================================
+   CHAT WINDOW
+   Source: Blueprint §3.4, Art Direction §7.4
+   Customer messages left-aligned in a neutral bubble; agent CHOICES
+   presented as the same decision-card pattern used everywhere else in
+   the experience — not chat-bubble-style responses. Keeping choice
+   presentation consistent across every modality (call, in-person, chat)
+   means the learner's mental model of "this is a decision point" never
+   has to be relearned (Art Direction §7.4).
+   ========================================================================== */
+
+.chat-window {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-raised);
+  overflow: hidden;
+}
+
+.chat-window__header {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chat-window__header-name {
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.chat-window__header-status {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.chat-window__body {
+  padding: var(--space-4);  /* QA doc: chat needs breathing room, not cramped */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 100px;
+}
+
+.chat-message {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+  max-width: 85%;
+  animation: card-enter var(--duration-card-entrance) var(--ease-out) both;
+}
+
+.chat-message__bubble {
+  background: var(--color-surface);
+  border-radius: 14px;
+  padding: 12px 18px;  /* QA doc: Mark's long insult should feel readable, not squeezed */
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+}
+
+/* ---- Typing indicator ----
+   Variable delay before message arrival is set in JS per-message
+   (Art Direction §8/9): builds tension ahead of a specific learning
+   moment, not generic realism. */
+.chat-typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  background: var(--color-surface);
+  border-radius: 14px;
+  width: fit-content;
+}
+
+.chat-typing-indicator__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  animation: typing-bounce 1.1s ease-in-out infinite;
+}
+
+.chat-typing-indicator__dot:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing-indicator__dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}

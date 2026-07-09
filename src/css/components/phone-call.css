@@ -1,0 +1,112 @@
+/* ==========================================================================
+   PHONE CALL PRESENCE
+   Source: Blueprint §3.5 (deliberately no hold/mute/transfer — Phase 5
+   confirmed this scope), immersion pass adds real ringing/connecting/
+   active-call visual states without adding functional telephony features
+   that have no attached learning objective.
+   ========================================================================== */
+
+.phone-call {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+}
+
+.phone-call__ring-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--color-text-inverse);
+  position: relative;
+}
+
+/* Ringing pulse — two expanding rings, restrained (not a busy animation) */
+.phone-call--ringing .phone-call__ring-icon::before,
+.phone-call--ringing .phone-call__ring-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary);
+  animation: phone-ring-pulse 1.6s ease-out infinite;
+}
+
+.phone-call--ringing .phone-call__ring-icon::after {
+  animation-delay: 0.5s;
+}
+
+@keyframes phone-ring-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.phone-call--ringing .phone-call__ring-icon {
+  animation: phone-ring-shake 0.6s ease-in-out infinite;
+}
+
+@keyframes phone-ring-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-call--ringing .phone-call__ring-icon,
+  .phone-call--ringing .phone-call__ring-icon::before,
+  .phone-call--ringing .phone-call__ring-icon::after {
+    animation: none;
+  }
+}
+
+.phone-call__status {
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.phone-call__caller {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Active-call indicator: subtle waveform-adjacent pulse + timer, present
+   once the call connects, restrained per Blueprint §3.5's rejection of
+   full telephony chrome — this communicates "live," not a functional
+   audio system. */
+.phone-call__active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 12px;
+  background: rgba(28, 156, 140, 0.12);
+  border-radius: var(--radius-meter);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-success);
+}
+
+.phone-call__active-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-success);
+  animation: phone-active-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes phone-active-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-call__active-dot { animation: none; }
+}

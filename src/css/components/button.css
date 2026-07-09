@@ -1,0 +1,129 @@
+/* ==========================================================================
+   BUTTON
+   Primary interactive primitive — used by Decision Cards, act-transition
+   CTAs ("START MY SHIFT", "CONTINUE"), and toolbar actions.
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-button);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  position: relative;
+  transition: transform var(--duration-press) var(--ease-in-out),
+              background-color var(--duration-hover) var(--ease-out),
+              box-shadow var(--duration-hover) var(--ease-out);
+  user-select: none;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Keyboard focus ring — visible only for keyboard/AT users via
+   :focus-visible, not for mouse clicks that shouldn't leave a ring
+   lingering after the interaction. */
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 164, 76, 0.35);
+}
+
+/* ---- Primary CTA — gold accent, per Art Direction §1.1 ---- */
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-primary);
+  box-shadow: 0 1px 2px rgba(27, 42, 74, 0.08);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212, 164, 76, 0.28);
+}
+
+.btn--primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 1px 2px rgba(27, 42, 74, 0.08);
+}
+
+/* ---- Loading state — spinner replaces button label without changing
+   the button's rendered width, so the layout doesn't jump when a
+   deferred action (e.g. a decision that pauses briefly before the
+   next screen renders) is in flight. ---- */
+.btn--loading {
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.btn--loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  margin-left: -8px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  color: var(--color-primary);
+  animation: btn-spinner 700ms linear infinite;
+}
+
+.btn--primary.btn--loading::after {
+  color: var(--color-primary);
+}
+
+@keyframes btn-spinner {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--loading::after {
+    animation: none;
+  }
+}
+
+/* ---- Secondary — quiet, used for lower-emphasis actions ---- */
+.btn--secondary {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+}
+
+/* ---- Ghost — minimal chrome, used inside panels (e.g. "RETURN TO CALL") ---- */
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text-inverse);
+  border: 1px solid rgba(237, 239, 243, 0.3);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: rgba(237, 239, 243, 0.08);
+}
+
+.btn--full-width {
+  width: 100%;
+}
+
+.btn--large {
+  padding: var(--space-2) var(--space-4);
+  font-size: 17px;
+}

@@ -1,0 +1,271 @@
+/* ==========================================================================
+   CRM WINDOW
+   Source: Blueprint §3.3, Art Direction §7.3
+   Reused identically in Act 1 (Screens 10-11) and Act 4 (Screen 28) —
+   reinforces this is one consistent professional tool, not a different
+   UI each time. Tabbed interface, staggered row-load animation simulates
+   a real data fetch without adding actual latency (Phase 5 §5 — the
+   learning objective is about the choice to look and what's found, not
+   about experiencing realistic enterprise software latency).
+   ========================================================================== */
+
+/* ---- CRM overlay shell (immersion pass) ----
+   Previously the CRM window rendered inline in document flow with no
+   sense of "opening" — just appeared. This makes it a genuine slide-in
+   panel over a dimmed backdrop, matching how a real CRM/helpdesk tool
+   actually presents a lookup panel. Backdrop click closes it, matching
+   standard app modal behavior. */
+.crm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 42, 74, 0.35);
+  backdrop-filter: blur(2px);
+  z-index: var(--z-modal-backdrop);
+  animation: backdrop-in var(--duration-panel-slide) var(--ease-out) both;
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.crm-panel-wrap {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 92vw);
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  /* Top padding pushes all panel content below the sticky header's band.
+     Additional note: the content-column now uses backdrop-filter which
+     creates a new stacking context — this can cause fixed children to
+     paint inside that context rather than above it. We prevent this by
+     ensuring the CRM panel is a sibling of #app-root, not a child of
+     .content-column, so it escapes the backdrop-filter stacking context.
+     The JS appends the overlay to document.body directly. */
+  padding: calc(var(--space-2) + 60px) var(--space-3) var(--space-3);
+  animation: crm-panel-slide-in 320ms var(--ease-out) both;
+  /* Force a new stacking context above any backdrop-filter layers */
+  isolation: isolate;
+}
+
+@keyframes crm-panel-slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.crm-panel-wrap--closing {
+  animation: crm-panel-slide-out 200ms var(--ease-in-out) both;
+}
+
+@keyframes crm-panel-slide-out {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(24px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-panel-wrap, .crm-panel-wrap--closing, .crm-backdrop {
+    animation: none;
+  }
+}
+
+.crm-window {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-modal);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Inline mode (Screen 10 — the CRM IS the screen, not an overlay) needs
+   a lighter shadow appropriate to sitting directly in page flow, and
+   isn't height-constrained by a fixed panel wrapper. */
+.crm-window--inline {
+  box-shadow: var(--elevation-raised);
+  flex: none;
+}
+
+.crm-window--inline .crm-window__body {
+  overflow-y: visible;
+}
+
+.crm-window__header {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.crm-window__close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  transition: background-color var(--duration-hover) var(--ease-out);
+}
+
+.crm-window__close:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.crm-window__title {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.crm-window__customer {
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin-top: 2px;
+}
+
+/* ---- Tab bar ---- */
+.crm-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.crm-tab {
+  flex: 1;
+  padding: var(--space-2) var(--space-2);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  transition: color var(--duration-tab-switch) var(--ease-in-out),
+              border-color var(--duration-tab-switch) var(--ease-in-out);
+  position: relative;
+}
+
+.crm-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.crm-tab--active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Small dot indicating a tab has been viewed — supports the "2 more
+   tabs to check" wayfinding recommendation from Learning Science
+   Review §2.3, without hard-gating progression. */
+.crm-tab__viewed-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-success);
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.crm-window__body {
+  padding: var(--space-3);
+  min-height: 180px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.crm-row {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  animation: crm-row-enter var(--duration-tab-switch) var(--ease-out) both;
+}
+
+/* ---- Highlighted row: flags a specific data point as significant ----
+   (e.g. "third occurrence," "escalation review not completed") — a
+   real CRM surfaces the field that matters, not a flat undifferentiated
+   list. Used sparingly, one per tab at most, matching the restraint
+   principle applied everywhere else in this system. */
+.crm-row--highlighted {
+  background: rgba(212, 164, 76, 0.08);
+  margin: 0 calc(var(--space-3) * -1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-button);
+  border-bottom: none;
+}
+
+.crm-row--highlighted .crm-row__meta {
+  color: var(--color-accent-hover);
+  font-weight: var(--font-weight-semibold);
+}
+
+.crm-row:last-child {
+  border-bottom: none;
+}
+
+.crm-row__meta {
+  flex-shrink: 0;
+  width: 96px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.crm-row__content {
+  flex: 1;
+  font-size: 14px;
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+}
+
+@keyframes crm-row-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Insight-unlock marker (Tier 3 moment, Art Direction §7.3) ---- */
+.crm-insight-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: rgba(212, 164, 76, 0.12);
+  border: 1px solid rgba(212, 164, 76, 0.35);
+  border-radius: var(--radius-button);
+  font-size: 13px;
+  color: var(--color-accent-hover);
+  animation: insight-pop var(--duration-insight-unlock) var(--ease-out) both;
+}
+
+@keyframes insight-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.crm-window__wayfinding {
+  padding: var(--space-1) var(--space-3);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.crm-window__footer {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,157 @@
+/* ==========================================================================
+   DECISION CARD
+   Source: Blueprint §3.6, Art Direction §7.1, §7.4, immersion pass
+   The core interaction of the entire experience. Used identically across
+   every modality (phone call, public confrontation, chat, crisis call) —
+   the learner's mental model of "this is a decision point" should never
+   have to be relearned. NEVER a red/green correctness flash (Phase 1 §3).
+   ========================================================================== */
+
+.decision-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* Stagger each card's entrance so the group reveals sequentially
+   (A first, then B, then C) rather than all slamming in at once —
+   this gives the learner a moment to read before reaching for the
+   lowest or fastest option. */
+.decision-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--color-surface-raised);
+  border: 1.5px solid var(--color-border);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-card);
+  padding: 20px 24px;  /* QA doc: comfortable card padding, no text touching edges */
+  box-shadow: var(--elevation-card);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow var(--duration-hover) var(--ease-out),
+              border-color var(--duration-hover) var(--ease-out),
+              transform var(--duration-hover) var(--ease-out),
+              opacity var(--duration-selection-confirm) var(--ease-out);
+  animation: card-enter var(--duration-card-entrance) var(--ease-out) both;
+}
+
+.decision-card:nth-child(1) { animation-delay: 0ms; }
+.decision-card:nth-child(2) { animation-delay: 60ms; }
+.decision-card:nth-child(3) { animation-delay: 120ms; }
+
+.decision-card:hover:not(:disabled):not(.decision-card--selected):not(.decision-card--unselected) {
+  box-shadow: var(--elevation-raised);
+  border-left-color: var(--color-accent);
+  transform: translateX(3px);
+}
+
+.decision-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 164, 76, 0.35);
+}
+
+.decision-card:active:not(:disabled) {
+  transform: scale(0.995);
+}
+
+/* ---- Selected-confirmed state ----
+   Per Blueprint §5.2: the chosen option stays visibly marked, others
+   don't disappear (supports Screen 34's full replay showing context).
+   Left accent border flips to primary navy, background gets a very
+   faint tint — legible as "chosen" without a reward/punishment frame. */
+.decision-card--selected {
+  border-left-color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: rgba(27, 42, 74, 0.03);
+  box-shadow: var(--elevation-raised);
+}
+
+.decision-card--unselected {
+  opacity: 0.45;
+  transform: none;
+}
+
+.decision-card:disabled {
+  cursor: default;
+}
+
+/* Subtle shimmer on the decision card background during selection
+   confirmation — brief, not a loop, communicates "this choice registered"
+   to users who might click quickly without seeing the state change. */
+.decision-card--selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent, rgba(27, 42, 74, 0.04), transparent);
+  animation: decision-confirm-shimmer 400ms ease-out both;
+  pointer-events: none;
+}
+
+@keyframes decision-confirm-shimmer {
+  from { opacity: 0; }
+  50% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision-card { animation: none; }
+  .decision-card--selected::after { animation: none; }
+}
+
+.decision-card__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  margin-right: var(--space-2);
+  flex-shrink: 0;
+  transition: background-color var(--duration-hover) var(--ease-out),
+              color var(--duration-hover) var(--ease-out),
+              border-color var(--duration-hover) var(--ease-out);
+}
+
+.decision-card:hover:not(:disabled):not(.decision-card--unselected) .decision-card__label {
+  background: rgba(212, 164, 76, 0.12);
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
+}
+
+.decision-card--selected .decision-card__label {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+}
+
+.decision-card__row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.decision-card__text {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+}
+
+/* ---- Dynamic-text tag (Blueprint §6.5) ---- */
+.decision-card__context-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--space-1);
+  padding: 2px 8px;
+  background: rgba(212, 164, 76, 0.15);
+  color: var(--color-accent-hover);
+  border-radius: var(--radius-button);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+}

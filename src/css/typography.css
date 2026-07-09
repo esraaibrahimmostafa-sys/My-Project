@@ -1,0 +1,78 @@
+/* ==========================================================================
+   TYPOGRAPHY
+   Source: Art Direction Bible §1.2
+   One family throughout (Inter) — role differentiated by weight/size/spacing
+   only, per the explicit decision against a header/body serif pairing.
+   ========================================================================== */
+
+.text-chapter-title {
+  font-size: var(--font-size-chapter);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.01em;
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+}
+
+/* Chapter titles render on dark act-transition canvases (Art Direction §7.6) */
+.text-chapter-title--inverse {
+  color: var(--color-text-inverse);
+}
+
+.text-screen-header {
+  font-size: var(--font-size-header);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+}
+
+.text-body {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+}
+
+.text-body-medium {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+/* Sarah's dialogue text is deliberately slightly larger than standard body
+   — "a moment worth slowing down for" (Art Direction §7.2) */
+.text-sarah-dialogue {
+  font-size: 17px;
+  font-weight: var(--font-weight-regular);
+  line-height: 1.55;
+  /* QA Critical Issue 1: was --color-text-inverse (#EDEFF3, near-white),
+     invisible on the white dialogue cards. Sarah's coaching now renders
+     in dark navy for full readability. */
+  color: #1B2A4A;
+}
+
+.text-label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+/* Numeric readouts — tabular-nums so digits don't shift width as they
+   count up/down (meters, dashboard hero numbers) */
+.text-numeric {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.text-numeric--meter {
+  font-size: var(--font-size-meter);
+}
+
+.text-numeric--hero {
+  font-size: var(--font-size-hero);
+}

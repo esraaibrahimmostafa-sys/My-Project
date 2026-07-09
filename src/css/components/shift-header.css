@@ -1,0 +1,176 @@
+/* ==========================================================================
+   SHIFT HEADER
+   Source: Blueprint §3.1
+   Single source of truth for CSAT, Risk, clock, current act. Fixes the
+   source deck's static-vs-live number inconsistency (Phase 1 §3) — there
+   is exactly one CSAT number and one Risk number rendered anywhere,
+   always live, never a duplicated static value.
+   ========================================================================== */
+
+.shift-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-shadow: var(--elevation-card);
+  flex-wrap: wrap;   /* QA Critical Issue 13: header wraps instead of overflowing on narrow screens */
+}
+
+@media (max-width: 820px) {
+  .shift-header {
+    gap: var(--space-2);
+    row-gap: 8px;
+  }
+  .shift-header__meters {
+    gap: var(--space-2) !important;
+  }
+}
+
+.shift-header__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+  color: rgba(237, 239, 243, 0.75);
+  white-space: nowrap;
+}
+
+.shift-header__meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shift-header__meters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+/* ---- Meter: shared structure for CSAT + Risk ---- */
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 140px;
+}
+
+.meter__label {
+  font-size: var(--font-size-label);
+  color: rgba(237, 239, 243, 0.75);
+  white-space: nowrap;
+}
+
+.meter__track {
+  position: relative;
+  width: 72px;
+  height: 6px;
+  border-radius: var(--radius-meter);
+  background: rgba(237, 239, 243, 0.15);
+  overflow: visible;
+  margin-top: 4px;
+}
+
+.meter__fill {
+  height: 100%;
+  border-radius: var(--radius-meter);
+  transition: width var(--duration-meter-change) var(--ease-in-out),
+              background-color var(--duration-meter-change) var(--ease-in-out);
+}
+
+.meter__fill--success { background: var(--color-success); }
+.meter__fill--caution  { background: var(--color-caution); }
+.meter__fill--danger   { background: var(--color-danger); }
+
+/* ---- Risk threshold marker (Art Direction §1.1) ----
+   Static line at the 70 mark, always visible regardless of current fill.
+   This is what makes Ending-4 stakes legible in real time — Phase 1 §20
+   improvement #4. */
+.meter__threshold-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 70%;
+  width: 2px;
+  background: rgba(237, 239, 243, 0.9);
+  border-radius: 1px;
+}
+
+.meter__threshold-marker::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 4px solid rgba(237, 239, 243, 0.9);
+}
+
+.meter__value {
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+  text-align: right;
+}
+
+/* ---- Collapsed strip state (Blueprint §3.1 — tablet/mobile) ---- */
+.shift-header__tts-toggle {
+  background: transparent;
+  border: 1px solid rgba(237, 239, 243, 0.25);
+  border-radius: var(--radius-button);
+  color: var(--color-text-inverse);
+  padding: 6px 10px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color var(--duration-hover) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.shift-header__tts-toggle:hover {
+  background: rgba(237, 239, 243, 0.1);
+}
+
+.shift-header__tts-toggle[aria-pressed="true"] {
+  background: rgba(212, 164, 76, 0.2);
+  border-color: var(--color-accent);
+}
+
+/* ---- Collapsed strip state (Blueprint §3.1 — tablet/mobile) ---- */
+.shift-header--collapsed .shift-header__meta,
+.shift-header--collapsed .meter__label {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .shift-header {
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+  .shift-header__meta {
+    order: 2;
+    font-size: 11px;
+  }
+  .shift-header__meters {
+    order: 1;
+    margin-left: 0;
+    gap: var(--space-2);
+  }
+  .meter {
+    min-width: 100px;
+  }
+  .meter__track {
+    width: 52px;
+  }
+}

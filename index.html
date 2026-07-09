@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Handling Angry Customers — Your Shift</title>
+  <link rel="stylesheet" href="src/css/main.css">
+</head>
+<body>
+  <div id="app-root"></div>
+
+  <!--
+    Plain <script> tags, not type="module" — this project must run from
+    a plain file:// double-click open (and later a SCORM Wrap package),
+    both of which break ES module CORS. Every file attaches to the
+    shared window.HAC namespace; LOAD ORDER MATTERS:
+      1. utils (no dependencies)
+      2. state (no dependencies)
+      3. router, screen-flow (depend on state)
+      4. components (depend on utils, state)
+      5. app.js (wires shell + defines HAC.registerScreen/HAC.advance —
+         must load BEFORE screen files, which call registerScreen at load time)
+      6. screens (depend on components, state, router; call HAC.registerScreen)
+      7. HAC.startApp() call (must run after app.js AND all screens loaded)
+  -->
+  <script src="src/js/utils/dom.js"></script>
+  <script src="src/js/utils/tts.js"></script>
+  <script src="src/js/utils/audio.js"></script>
+  <script src="src/js/utils/animate-counter.js"></script>
+  <script src="src/js/utils/gentle-nudge.js"></script>
+  <script src="src/js/utils/backgrounds.js"></script>
+  <script src="src/js/state.js"></script>
+  <script src="src/js/router.js"></script>
+  <script src="src/js/screen-flow.js"></script>
+
+  <script src="src/js/components/character-art.js"></script>
+  <script src="src/js/components/shift-timeline.js"></script>
+  <script src="src/js/components/shift-header.js"></script>
+  <script src="src/js/components/sarah-panel.js"></script>
+  <script src="src/js/components/crm-window.js"></script>
+  <script src="src/js/components/decision-group.js"></script>
+  <script src="src/js/components/artifact-reflection.js"></script>
+  <script src="src/js/components/chat-window.js"></script>
+  <script src="src/js/components/phone-call.js"></script>
+
+  <script src="src/js/app.js"></script>
+
+  <script src="src/js/screens/screens-intro.js"></script>
+  <script src="src/js/screens/screens-act1.js"></script>
+  <script src="src/js/screens/screens-act2.js"></script>
+  <script src="src/js/screens/screens-act3.js"></script>
+  <script src="src/js/screens/screens-act4.js"></script>
+  <script src="src/js/screens/screens-endings.js"></script>
+
+  <script>window.HAC.startApp();</script>
+</body>
+</html>
